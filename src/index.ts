@@ -123,6 +123,7 @@ export {
 export {
   detectYogas,
   kujaDosha,
+  ordinal,
   signsOf,
   type ChartPoints,
   type Yoga,

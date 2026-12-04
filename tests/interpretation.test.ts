@@ -13,6 +13,7 @@ import {
   chandraBala,
   computeChart,
   detectYogas,
+  ordinal,
   dignity,
   gochara,
   houseLord,
@@ -194,4 +195,24 @@ test("porondam: classic checks and verdicts", () => {
   const ab = porondam(person(5), person(20));
   const ba = porondam(person(20), person(5));
   assert.ok(sym.total >= Math.max(ab.total, ba.total));
+});
+
+test("yoga notes use proper ordinals (1st, 2nd, 3rd, 11th), never 1th or 2th", () => {
+  assert.deepEqual([1, 2, 3, 4, 11, 12, 21, 22].map(ordinal), [
+    "1st",
+    "2nd",
+    "3rd",
+    "4th",
+    "11th",
+    "12th",
+    "21st",
+    "22nd",
+  ]);
+  for (let i = 0; i < 360; i += 7) {
+    const longitudes = Object.fromEntries(
+      GRAHAS.map((g, k) => [g, (i * (k + 3) + k * 41) % 360]),
+    ) as Record<(typeof GRAHAS)[number], number>;
+    for (const y of detectYogas({ lagnaSign: i % 12, longitudes }))
+      assert.ok(!/\b(1|2|3)th\b/.test(y.note), y.note);
+  }
 });

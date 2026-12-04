@@ -28,6 +28,14 @@ export type Yoga = {
 
 const signOf = (lon: number) => Math.floor((((lon % 360) + 360) % 360) / 30) % 12;
 const L = (g: GrahaId) => BODY_LABELS[g];
+/** 1 → "1st", 2 → "2nd", 3 → "3rd", 11 → "11th". */
+export function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  const suffix = teen
+    ? "th"
+    : (({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th");
+  return `${n}${suffix}`;
+}
 
 export function signsOf(points: ChartPoints): Record<GrahaId, number> {
   return Object.fromEntries(GRAHAS.map((g) => [g, signOf(points.longitudes[g])])) as Record<
@@ -71,7 +79,7 @@ export function detectYogas(points: ChartPoints): Yoga[] {
       name: "Gaja Kesari Yoga",
       kind: "lunar",
       grahas: ["Ju", "Mo"],
-      note: `Guru is in the ${houseFrom(signs.Mo, signs.Ju)}th house from Chandra (a kendra).`,
+      note: `Guru is in the ${ordinal(houseFrom(signs.Mo, signs.Ju))} house from Chandra (a kendra).`,
     });
 
   // Pancha Mahapurusha: Ma/Me/Ju/Ve/Sa in own or exalted sign in a kendra from Lagna.
@@ -83,7 +91,7 @@ export function detectYogas(points: ChartPoints): Yoga[] {
         name: `${name} Yoga`,
         kind: "mahapurusha",
         grahas: [g],
-        note: `${L(g)} is ${d === "exalted" ? "exalted" : "in its own sign"} in the ${house(g)}th house, a kendra.`,
+        note: `${L(g)} is ${d === "exalted" ? "exalted" : "in its own sign"} in the ${ordinal(house(g))} house, a kendra.`,
       });
   }
 
@@ -123,7 +131,7 @@ export function detectYogas(points: ChartPoints): Yoga[] {
             name: "Yogakaraka",
             kind: "raja",
             grahas: [a],
-            note: `${L(a)} rules both the ${k}th (kendra) and ${t}th (trikona) houses.`,
+            note: `${L(a)} rules both the ${ordinal(k)} (kendra) and ${ordinal(t)} (trikona) houses.`,
           });
         }
         continue;
@@ -137,7 +145,7 @@ export function detectYogas(points: ChartPoints): Yoga[] {
           name: "Raja Yoga",
           kind: "raja",
           grahas: [a, b],
-          note: `${L(a)} (lord of the ${k}th) and ${L(b)} (lord of the ${t}th) are ${how}.`,
+          note: `${L(a)} (lord of the ${ordinal(k)}) and ${L(b)} (lord of the ${ordinal(t)}) are ${how}.`,
         });
       }
     }
@@ -156,7 +164,7 @@ export function detectYogas(points: ChartPoints): Yoga[] {
           name: "Dhana Yoga",
           kind: "dhana",
           grahas: [a, b],
-          note: `${L(a)} (lord of the ${w}th) and ${L(b)} (lord of the ${t}th) are ${how}.`,
+          note: `${L(a)} (lord of the ${ordinal(w)}) and ${L(b)} (lord of the ${ordinal(t)}) are ${how}.`,
         });
       }
     }
@@ -171,7 +179,7 @@ export function detectYogas(points: ChartPoints): Yoga[] {
         name: `${VIPARITA[d]} Yoga (Viparita Raja)`,
         kind: "viparita",
         grahas: [g],
-        note: `${L(g)}, lord of the ${d}th, is in the ${house(g)}th house: difficulty that turns to gain.`,
+        note: `${L(g)}, lord of the ${ordinal(d)}, is in the ${ordinal(house(g))} house: difficulty that turns to gain.`,
       });
   }
 
