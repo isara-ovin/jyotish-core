@@ -28,5 +28,19 @@ function load<T>(file: string): T {
   return JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8")) as T;
 }
 
+/** Sidereal stations and Guru/Shani ingresses, 1990–2030 (tools/oracle/generate.py). */
+export type GoldenTransits = {
+  from: string;
+  to: string;
+  stations: {
+    body: "Ma" | "Me" | "Ju" | "Ve" | "Sa";
+    kind: "retrograde" | "direct";
+    utc: string;
+    lon: number;
+  }[];
+  ingresses: { body: "Ju" | "Sa"; utc: string; signIndex: number }[];
+};
+
 export const goldenCharts = load<{ cases: GoldenChart[] }>("./charts.json").cases;
 export const goldenTimezones = load<{ cases: GoldenTimezone[] }>("./timezones.json").cases;
+export const goldenTransits = load<GoldenTransits>("./transits.json");

@@ -1,5 +1,7 @@
 """
-Generate golden reference data for jyotish-core from Swiss Ephemeris.
+Generate golden reference data for jyotish-core from Swiss Ephemeris:
+charts.json (positions, ascendant, dasha), timezones.json and transits.json
+(sidereal stations and Guru/Shani sign ingresses).
 
 Dev-only. Swiss Ephemeris (AGPL) is used here as an *oracle*: only its numeric
 output is committed under tests/golden/. No Swiss Ephemeris code ships.
@@ -182,6 +184,42 @@ def timezone_cases():
     return out
 
 
+def sid(jd: float, body: int):
+    return swe.calc_ut(jd, body, FLAGS)[0]
+
+
+def scan(body: int, start: datetime, end: datetime, step_days: float, key):
+    """Times in [start, end] where key(sid(jd)) changes, bisected to ~0.01 s."""
+    out = []
+    t = start
+    prev = key(sid(jd_of(t), body))
+    while t < end:
+        nxt = min(t + timedelta(days=step_days), end)
+        cur = key(sid(jd_of(nxt), body))
+        if cur != prev:
+            at = bisect(lambda jd: sid(jd, body), t, nxt, key)
+            out.append((at, prev, cur))
+        prev, t = cur, nxt
+    return out
+
+
+def transit_cases():
+    """Sidereal stations (speed sign change) and sign ingresses, 1990-2030."""
+    start = datetime(1990, 1, 1, tzinfo=timezone.utc)
+    end = datetime(2030, 1, 1, tzinfo=timezone.utc)
+    stations = []
+    for name in ["Ma", "Me", "Ju", "Ve", "Sa"]:
+        step = 0.5 if name == "Me" else 1
+        for at, was_fwd, _ in scan(BODIES[name], start, end, step, lambda x: x[3] >= 0):
+            stations.append({"body": name, "kind": "retrograde" if was_fwd else "direct",
+                             "utc": iso(at), "lon": sid(jd_of(at), BODIES[name])[0]})
+    ingresses = []
+    for name in ["Ju", "Sa"]:
+        for at, _, sign in scan(BODIES[name], start, end, 2, lambda x: int(x[0] // 30) % 12):
+            ingresses.append({"body": name, "utc": iso(at), "signIndex": sign})
+    return {"from": iso(start), "to": iso(end), "stations": stations, "ingresses": ingresses}
+
+
 def main():
     rng = random.Random(SEED)
     cases = []
@@ -216,6 +254,8 @@ def main():
     with open(os.path.join(OUT, "timezones.json"), "w") as f:
         json.dump({"meta": {"generator": meta["generator"], "source": "python zoneinfo"},
                    "cases": timezone_cases()}, f, indent=1)
+    with open(os.path.join(OUT, "transits.json"), "w") as f:
+        json.dump({"meta": meta, **transit_cases()}, f, indent=1)
     print(f"wrote {len(cases)} chart cases")
 
 

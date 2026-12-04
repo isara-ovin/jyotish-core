@@ -26,7 +26,7 @@ export function siderealLongitude(body: TransitBody, utc: Date, options: Opts = 
 
 export type SignStay = { signIndex: number; sign: Sign; start: Date; end: Date };
 
-function checkRange(from: Date, to: Date) {
+export function checkRange(from: Date, to: Date) {
   if (!(from.getTime() < to.getTime()))
     throw new JyotishError("VALIDATION", "Range start must precede its end.", "from");
   if (to.getTime() - from.getTime() > 400 * 365.25 * DAY_MS)

@@ -44,8 +44,11 @@ export function signsOf(points: ChartPoints): Record<GrahaId, number> {
   >;
 }
 
-/** Two grahas are associated by conjunction, mutual 7th aspect, or sign exchange. */
-function associated(a: GrahaId, b: GrahaId, signs: Record<GrahaId, number>): string | null {
+/**
+ * How two grahas are associated: conjunct (same sign), in mutual aspect, or in
+ * sign exchange (parivartana); `null` if none applies or `a === b`.
+ */
+export function associated(a: GrahaId, b: GrahaId, signs: Record<GrahaId, number>): string | null {
   if (a === b) return null;
   if (signs[a] === signs[b]) return "conjunct";
   if (

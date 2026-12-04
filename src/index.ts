@@ -121,6 +121,7 @@ export {
   type AvContributor,
 } from "./ashtakavarga.js";
 export {
+  associated,
   detectYogas,
   kujaDosha,
   ordinal,
@@ -151,3 +152,21 @@ export {
   type Rajju,
   type Nadi,
 } from "./porondam.js";
+export { signals, houseSignal, type Signals, type HouseSignal } from "./signals.js";
+export {
+  siderealSpeed,
+  stations,
+  degreeHits,
+  ashtamaShani,
+  transitEvents,
+  RESOLUTION_MS,
+  DEFAULT_HIT_ORB,
+  type StationBody,
+  type Station,
+  type HitTarget,
+  type DegreeHit,
+  type AshtamaShani,
+  type TransitEvent,
+  type TransitEventKind,
+  type TransitEventOptions,
+} from "./events.js";
