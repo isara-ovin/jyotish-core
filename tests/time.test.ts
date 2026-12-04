@@ -54,3 +54,19 @@ test("localDate formats an instant in the given zone", () => {
   assert.equal(localDate(t, "Asia/Colombo"), "2026-11-19");
   assert.equal(localDate(t, "America/New_York"), "2026-11-18");
 });
+
+test("fold picks the first or second occurrence of a repeated local time", () => {
+  // London, 2021-10-31: 01:30 happened at 00:30 UTC (BST) and again at 01:30 UTC (GMT).
+  const base = { date: "2021-10-31", time: "01:30", timezone: "Europe/London" };
+  const earlier = resolveMoment(base);
+  const later = resolveMoment({ ...base, fold: "later" });
+  assert.equal(earlier.utc.toISOString(), "2021-10-31T00:30:00.000Z");
+  assert.equal(earlier.offsetMinutes, 60);
+  assert.equal(later.utc.toISOString(), "2021-10-31T01:30:00.000Z");
+  assert.equal(later.offsetMinutes, 0);
+  assert.ok(earlier.ambiguous && later.ambiguous);
+  assert.deepEqual(resolveMoment({ ...base, fold: "earlier" }), earlier);
+  // Unambiguous times ignore fold.
+  const noon = { date: "2021-10-31", time: "12:00", timezone: "Europe/London" };
+  assert.deepEqual(resolveMoment({ ...noon, fold: "later" }), resolveMoment(noon));
+});

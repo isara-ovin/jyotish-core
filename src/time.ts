@@ -13,13 +13,18 @@ export type BirthMoment = {
    * when the user knows the clock offset in force (e.g. wartime or local mean time).
    */
   utcOffsetMinutes?: number;
+  /**
+   * For a local time that occurred twice (clocks went back): the first or the
+   * second occurrence. Defaults to the earlier one. Ignored otherwise.
+   */
+  fold?: "earlier" | "later";
 };
 
 export type ResolvedMoment = {
   utc: Date;
   /** Offset actually applied, minutes east of UTC. */
   offsetMinutes: number;
-  /** Local time occurred twice (clocks went back); the earlier instant was used. */
+  /** Local time occurred twice (clocks went back); `fold` picked the instant (earlier by default). */
   ambiguous: boolean;
   /** Local time never occurred (clocks went forward); it was moved forward by the gap. */
   nonexistent: boolean;
@@ -51,7 +56,7 @@ function parseLocal(date: string, time: string): number {
 
 /**
  * Convert a local civil birth time to a UTC instant using historical tz rules.
- * Ambiguous times resolve to the earlier instant; nonexistent times are moved
+ * Ambiguous times resolve to the instant `fold` names (the earlier by default); nonexistent times are moved
  * forward by the gap. Both cases are flagged so the caller can ask the user.
  */
 export function resolveMoment(m: BirthMoment): ResolvedMoment {
@@ -78,7 +83,7 @@ export function resolveMoment(m: BirthMoment): ResolvedMoment {
     .sort((a, b) => a - b);
 
   if (valid.length > 0) {
-    const utc = valid[0]!;
+    const utc = m.fold === "later" ? valid[valid.length - 1]! : valid[0]!;
     return {
       utc: new Date(utc),
       offsetMinutes: (localAsUtc - utc) / 60_000,

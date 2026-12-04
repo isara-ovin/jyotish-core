@@ -17,7 +17,7 @@ export {
 } from "./ephemeris.js";
 export { meanAyanamsa, generalPrecession, type AyanamsaId } from "./ayanamsa.js";
 export { placement, signIndexOf, wholeSignHouse, type ZodiacPlacement } from "./zodiac.js";
-export { vargaLongitude, vargaSign, VARGAS, type VargaId } from "./vargas.js";
+export { vargaLongitude, type VargaId } from "./vargas.js";
 export {
   vimshottari,
   activeDashas,
@@ -78,76 +78,3 @@ export {
   type SadeSatiPhase,
   type Eclipse,
 } from "./transits.js";
-export {
-  EXALTATION,
-  MOOLATRIKONA,
-  DIGNITY_SCORE,
-  naturalRelation,
-  temporaryRelation,
-  compoundRelation,
-  dignity,
-  isCombust,
-  type Relation,
-  type CompoundRelation,
-  type Dignity,
-} from "./dignity.js";
-export {
-  houseFrom,
-  signAt,
-  houseLord,
-  housesRuled,
-  KENDRA,
-  TRIKONA,
-  DUSTHANA,
-  UPACHAYA,
-  isKendra,
-  isTrikona,
-  isDusthana,
-  HOUSE_KARAKAS,
-  NATURAL_BENEFICS,
-  NATURAL_MALEFICS,
-  DRISHTI,
-  aspectedSigns,
-  aspectsOn,
-} from "./houses.js";
-export {
-  ashtakavarga,
-  savStrength,
-  isAvGraha,
-  AV_GRAHAS,
-  BENEFIC_HOUSES,
-  type Ashtakavarga,
-  type AvGraha,
-  type AvContributor,
-} from "./ashtakavarga.js";
-export {
-  detectYogas,
-  kujaDosha,
-  ordinal,
-  signsOf,
-  type ChartPoints,
-  type Yoga,
-  type YogaKind,
-  type KujaDosha,
-} from "./yogas.js";
-export { gochara, chandraBala, GOCHARA, type GocharaResult } from "./gochara.js";
-export {
-  porondam,
-  papaPoints,
-  GANA,
-  YONI,
-  RAJJU,
-  NADI,
-  VEDHA_GROUPS,
-  VASHYA,
-  VARNA,
-  type Porondam,
-  type PorondamCheck,
-  type PorondamId,
-  type CheckResult,
-  type MatchPerson,
-  type Gana,
-  type Animal,
-  type Rajju,
-  type Nadi,
-} from "./porondam.js";

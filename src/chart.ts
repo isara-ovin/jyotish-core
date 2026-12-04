@@ -13,11 +13,11 @@ import { vimshottari, DEFAULT_DASHA_YEAR_DAYS, type Vimshottari } from "./dasha.
 import { astronomyEngineEphemeris, type Ephemeris, type EclipticPosition } from "./ephemeris.js";
 import { JyotishError } from "./errors.js";
 import { resolveMoment, type BirthMoment, type ResolvedMoment } from "./time.js";
-import { VARGAS, vargaLongitude, type VargaId } from "./vargas.js";
+import { vargaLongitude, type VargaId } from "./vargas.js";
 import { placement, wholeSignHouse, type ZodiacPlacement } from "./zodiac.js";
 
 /** Bump when any calculation changes output, so stored snapshots stay traceable. */
-export const ENGINE_VERSION = "0.2.0";
+export const ENGINE_VERSION = "0.1.0";
 
 export type NodeType = "true" | "mean";
 export type HouseSystem = "whole_sign";
@@ -264,10 +264,7 @@ export function computeChart(input: BirthInput, options: ChartOptions = {}): Nat
     location,
     ayanamsa,
     bodies,
-    vargas: Object.fromEntries(VARGAS.map((v) => [v, buildVarga(v, bodies)])) as Record<
-      VargaId,
-      VargaChart
-    >,
+    vargas: { D1: buildVarga("D1", bodies), D9: buildVarga("D9", bodies) },
     summary: {
       lagna: lagna.sign,
       lagnaLord: label(lagna.signLord),
